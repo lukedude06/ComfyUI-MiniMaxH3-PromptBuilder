@@ -613,7 +613,9 @@ assert.ok(T.PLACES.every((p) => p.find || p.after || p.start), "every place is r
 if (problems.length) { console.log(problems.join("\n")); process.exit(1); }
 // Tab is the one key: nothing in the code opens a list or a gray text while typing
 const SRC = (await import("node:fs")).readFileSync(new URL("../web/h3_prompt_builder.js", import.meta.url), "utf8");
-assert.ok(!/typedAt|typedNext|triggerInline|altKey && !e\.ctrlKey && !e\.metaKey && \(e\.key === "\\\\"/.test(SRC), "no typing suggestions, no Alt shortcut");
+assert.ok(!/typedAt|typedNext|triggerInline|showNext|__h3ghostZone|altKey && !e\.ctrlKey && !e\.metaKey && \(e\.key === "\\\\"/.test(SRC), "no typing suggestions, no Alt shortcut, Tab never shows gray text");
+const tabFn = SRC.slice(SRC.indexOf("function tab(el, node)"), SRC.indexOf("// Shift+Tab"));
+assert.ok(!/return (?:false|jumpPlaceholder)/.test(tabFn) && (tabFn.match(/Menu\.open\(el, node, "at"/g) || []).length === 3, "Tab always opens the one cue menu");
 assert.deepEqual(ins(sug("detailed_description:\n[Shot 1] <Subject 1> waves as the camera pa")), ["pans left", "pans right"], "Tab after a partly typed move: the moves that fit");
 assert.ok(ins(sug("detailed_description:\n[Shot 1] <Subject 1> waves as the camera ")).length > 5, "Tab after \"the camera \": every move");
 assert.equal(sc("[Shot 1]"), "[Shot 1] Live-action, cinematic, a medium-wide shot frames …", "Tab after [Shot 1]: the opening");

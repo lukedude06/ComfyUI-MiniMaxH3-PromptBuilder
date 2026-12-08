@@ -1241,8 +1241,9 @@ function searchAll(items, q, path = "", depth = 0) {
     return out.filter((x) => { const k = x.sub ? "menu:" + x.label + x.detail : x.insert ?? x.label; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 60);
 }
 
-// ---- Tab at pos: the list of the place whose lead-in (or item start) is right before the caret, filtered by
-// what was typed since. { start, end, title, rows } or null; a row taken replaces start..end.
+// ---- the cues for the place whose lead-in (or item start) is right before pos, filtered by what was typed
+// since. { start, end, title, rows, all, min } or null (all: the whole list; min: how strictly typing filters it).
+// The Tab menu shows them first; a row taken replaces start..end.
 function tabAt(text, pos, ctx = {}) {
     const c = { refs: [], chars: [], duration: null, roles: {}, wired: "T2VA", ...ctx, text };
     c.mode = modeOf(text, c.wired);
@@ -1254,14 +1255,14 @@ function tabAt(text, pos, ctx = {}) {
         for (const pl of PLACES) {
             if (!pl.after || !pl.after(h) || !pl.when(h, text, at, c)) continue;
             const spec = choicesFor({ kind: pl.kind, start: at, end: at, value: "…" }, c), rows = filterItems(spec.items, q);
-            if (rows) return { start: at, end: pos, title: spec.title, rows };
+            if (rows) return { start: at, end: pos, title: spec.title, rows, all: spec.items, min: 2 };
         }
     }
     for (const pl of PLACES.filter((x) => x.start)) {
         const t = text.slice(lineStart, pos).match(pl.start);
         if (!t) continue;
         const at = pos - t[2].length, spec = choicesFor({ kind: pl.kind, start: at, end: at, value: "" }, c), rows = spec.items.filter((it) => tagMatch(it, t[2]));
-        if (rows.length && !rows.some((it) => plainOf(it.insert) === t[2])) return { start: at, end: pos, title: spec.title, rows };
+        if (rows.length && !rows.some((it) => plainOf(it.insert) === t[2])) return { start: at, end: pos, title: spec.title, rows, all: spec.items, min: 1 };
     }
     return null;
 }
@@ -1564,7 +1565,8 @@ function diagnose(text, { refs = [], hasSource = false, duration = null, chars =
 
 // ================================================================ 11. THE MENU: one widget for every list
 // Every list in the node is this menu. Only where its rows come from differs (`kind`):
-//   "at"     the @ catalogue (atMenu), searched by what is typed after the @;
+//   "at"     the cue menu: the @ catalogue (atMenu), searched by what is typed after the @ (or after Tab);
+//            opened by Tab it may carry `here`, the cues of the place at the caret, shown first;
 //   "place"  a fixed list for the text from `at` to `end`: a place's choices, or a problem's fix.
 // A row is { label, detail?, icon?, thumb? } and ONE of:
 //   insert   the text written in place (CARET marks where the caret goes, CARET…SEL_END a selected placeholder)
@@ -1580,15 +1582,15 @@ const BG = "#1e1f24", SEL = "#2f4f7a";
 let menu = null;
 
 class Menu {
-    // opts: "place": { end, title, items, slot, anchor }
+    // opts: "place": { end, title, items, slot, anchor }; "at": { tab, here, query }
     static open(el, node, kind, at, opts = {}) {
         menu?.close();
         menu = new Menu(el, node, kind, at, opts);
-        menu.render();
+        if (opts.query) menu.setQuery(opts.query); else menu.render();
         return menu;
     }
     constructor(el, node, kind, at, opts) {
-        Object.assign(this, { el, node, kind, at, stack: [], sel: 0, query: "", slot: !!opts.slot, anchor: opts.anchor ?? null });
+        Object.assign(this, { el, node, kind, at, stack: [], sel: 0, query: "", slot: !!opts.slot, anchor: opts.anchor ?? null, tab: !!opts.tab, here: opts.here || null });
         this.fixedEnd = kind === "place" ? opts.end : null;
         if (kind === "place") this.stack.push({ title: opts.title, items: opts.items });
         this.box = document.createElement("div");
@@ -1610,12 +1612,14 @@ class Menu {
     // ---- the rows shown now: [{ header } | row]
     rows() {
         if (this.stack.length) return this.stack[this.stack.length - 1].items;
-        const d = atMenu(this.ctx());
+        const d = atMenu(this.ctx()), h = this.here, near = h ? filterItems(h.all, this.query, h.min) || [] : [];
+        const here = near.length ? [{ header: h.title }, ...near] : [];
         if (this.query) {
-            const t = parseTime(this.query), hits = searchAll([...d.suggested, ...d.root], this.query);
-            return t != null ? [...d.timeItems(t), ...hits] : hits;
+            const t = parseTime(this.query), hits = searchAll([...d.suggested, ...d.root], this.query), all = t != null ? [...d.timeItems(t), ...hits] : hits;
+            const seen = new Set(near.map((x) => x.insert ?? x.label)), rest = all.filter((x) => !seen.has(x.insert ?? x.label) && !near.some((n) => n.sub && (n.label === x.label || (x.detail || "").split(" · ")[0].endsWith("› " + n.label))));
+            return here.length && rest.length ? [...here, { header: "all cues" }, ...rest] : [...here, ...rest];
         }
-        const groups = [];
+        const groups = [...here];
         if (d.problems.length) groups.push({ header: `problems (${d.problems.length})` }, ...d.problems);
         if (d.suggested.length) groups.push({ header: "suggested here" }, ...d.suggested);
         return groups.length ? [...groups, { header: "categories" }, ...d.root] : d.root;
@@ -1664,8 +1668,8 @@ class Menu {
         const at = this.at, end = this.end();
         this.close();
         insertAt(this.el, at, end, "");
-        const t = this.el.value, p = nextAt(t, at, zoneCtx(this.node));
-        if (p) { const pe = predictionEdit(t, at, p); insertAt(this.el, pe.edit.start, pe.edit.end, pe.edit.text); }
+        const pe = nextEdit(this.el.value, at, zoneCtx(this.node));
+        if (pe) insertAt(this.el, pe.edit.start, pe.edit.end, pe.edit.text);
     }
     // A problem from the @ menu: drop the @word, then fix it (or select it when there is no fix).
     fixProblem(d) {
@@ -1844,27 +1848,23 @@ function putFirstLine(el, at, end, line) {
 }
 
 // ================================================================ 12. TRIGGERS: what opens what
-// Each trigger finds where the caret or the mouse is and opens the menu (or the gray text) with rows from
-// the tables above. No trigger knows an official word.
-// Nothing opens by itself while typing, except the @ menu after a typed @. Tab asks.
-//   typing after @                -> the @ menu                                     update
+// Each trigger finds where the caret or the mouse is and opens the menu with rows from the tables above.
+// No trigger knows an official word. Nothing opens by itself while typing, except after a typed @.
+//   Tab, anywhere                 -> the cue menu at the caret, always the same menu:  tab
+//                                    the cues for here first (tabAt), the next piece, then every official cue;
+//                                    the word being typed searches it, and typing on keeps searching
+//   typing @                      -> the same menu                                  update
+//   Tab or Enter in a menu        -> takes the highlighted row
 //   clicking a written value      -> its place's choices (its fix first); on a problem, the fix
 //   a value left selected         -> its place's choices                            offerSlot
 //   hovering a list or a shot     -> a "+"; hovering it shows the next item in gray hover -> plusZones
 //   Ctrl+.                        -> the fix of the problem at the caret            openProblemAt
-//   Tab, the first that fits:                                                       tab
-//     a gray text or a list open  -> takes it
-//     a value selected            -> the next "…" placeholder                       jumpPlaceholder
-//     right after a place's words -> its choices, filtered by what was typed since  tabAt
-//     the next item at the caret  -> in gray; Tab again writes it                   nextAt, else the "+" there
-//     a "…" further on            -> selects it                                     jumpPlaceholder
-//     anywhere else               -> the @ menu
-//   Shift+Tab                     -> the previous "…" placeholder
+//   Shift+Tab                     -> the next "…" placeholder                       jumpPlaceholder
 const zoneCtx = (node) => ({ refs: refsFor(node), chars: ((node.properties ||= {}).h3_characters ||= []), duration: durationOf(node), wired: wiredMode(node) });
 const diagCtx = (node) => ({ ...zoneCtx(node), hasSource: !!refSourceOf(node) });
 const AT_RE = /(^|[\s(\[>.,;:"'])@([^\s@]*)$/; // @ only at the start of a word, so e-mail addresses are left alone
 
-// typing: the @ menu after a typed @; any other typing closes the menu
+// typing: the cue menu after a typed @, or a cue menu Tab opened searches what is typed after it; else it closes
 function update(el, node) {
     if (inserting) return; // our own inserts: the menus they open stay
     if (menu?.kind === "place") menu.close(); // typing closes a click menu
@@ -1880,6 +1880,8 @@ function update(el, node) {
         if (menu?.kind !== "at" || menu.el !== el || menu.at !== at) Menu.open(el, node, "at", at);
         return menu.setQuery(m[2]);
     }
+    const q = menu?.tab && menu.el === el && pos >= menu.at ? text.slice(menu.at, pos) : null; // words go on while the cues for here still fit
+    if (q != null && (!/\s/.test(q) || (menu.here && filterItems(menu.here.all, q, menu.here.min)))) return menu.setQuery(q);
     menu?.close();
 }
 // a place's choices, with the fix of a problem on it first (the squiggle and the choices in one place)
@@ -1912,27 +1914,17 @@ function openProblemAt(el, node, pos) {
     Menu.open(el, node, "place", d.start, { end: a.edit?.end ?? d.end, title: "Problem", items, anchor: pos });
     return true;
 }
-// Tab, when no gray text or list is open: the first of these that fits (see the table at the top)
+// Tab: the cue menu at the caret, the same menu everywhere. A word being typed ("pa", "<Sub") searches it.
 function tab(el, node) {
-    const pos = el.selectionStart, text = el.value;
-    if (pos !== el.selectionEnd) return jumpPlaceholder(el, false);
-    const t = tabAt(text, pos, zoneCtx(node));
-    if (t) return Menu.open(el, node, "place", t.start, { end: t.end, title: t.title, items: t.rows, anchor: pos }), true;
-    if (showNext(el, node)) return true;
-    if (/…|\bS\.SS\b/.test(text.slice(pos))) return jumpPlaceholder(el, false);
-    Menu.open(el, node, "at", pos);
-    return true;
+    if (el.selectionStart !== el.selectionEnd) el.setSelectionRange(el.selectionEnd, el.selectionEnd);
+    const pos = el.selectionStart, text = el.value, t = tabAt(text, pos, zoneCtx(node));
+    if (t) return Menu.open(el, node, "at", t.start, { tab: true, here: t, query: text.slice(t.start, pos), anchor: pos });
+    const w = /^[\w<]/.test(text.slice(pos)) ? "" : text.slice(0, pos).match(/(?:^|\s)([\w<][\w'-]*)$/)?.[1] ?? "";
+    // a word that is no cue ("Quiet"): the whole menu, so Tab never ends at "No matches"
+    if (w && Menu.open(el, node, "at", pos - w.length, { tab: true, query: w, anchor: pos }).items().length) return;
+    Menu.open(el, node, "at", pos, { tab: true, anchor: pos });
 }
-// the next item at the caret in gray; Tab adds it, any other key drops it
-function showNext(el, node) {
-    const pos = el.selectionStart, c = zoneCtx(node);
-    const z = nextEdit(el.value, pos, c) || zoneAt(plusZones(el.value, c), pos);
-    if (!z) return false;
-    setGhost(el, z.preview);
-    el.__h3ghostZone = z;
-    return true;
-}
-// Tab / Shift+Tab: the next / previous "…" or S.SS placeholder, like snippet fields in VS Code
+// Shift+Tab: the next "…" or S.SS placeholder, like snippet fields in VS Code
 function jumpPlaceholder(el, back) {
     const hits = [...el.value.matchAll(/…|\bS\.SS\b/g)].map((m) => [m.index, m.index + m[0].length]);
     if (!hits.length) return false;
@@ -1947,7 +1939,6 @@ function jumpPlaceholder(el, back) {
 function setGhost(el, g) {
     if ((el.__h3ghost || null) === (g || null)) return;
     el.__h3ghost = g || null;
-    if (!g) el.__h3ghostZone = null;
     el.__h3paint?.();
 }
 function acceptZone(el, z) { setGhost(el, null); insertAt(el, z.edit.start, z.edit.end, z.edit.text); }
@@ -2045,15 +2036,7 @@ document.addEventListener("input", (e) => {
 }, true);
 document.addEventListener("keydown", (e) => {
     const el = e.target, node = promptNodeFor(el), stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    // a gray text from Tab: Tab adds it, any other key drops it
-    if (el?.__h3ghostZone && !["Control", "Shift", "Alt", "Meta"].includes(e.key)) {
-        const z = el.__h3ghostZone;
-        if (e.key === "Tab") return acceptZone(el, z), stop();
-        setGhost(el, null);
-        if (e.key === "Escape") return stop();
-    }
-    if (menu?.slot && e.key === "Tab" && el === menu.el) menu.close(); // keep the value, go on
-    if (node && !menu && e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey && (e.shiftKey ? jumpPlaceholder(el, true) : tab(el, node))) return stop();
+    if (node && !menu && e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) return (e.shiftKey ? jumpPlaceholder(el, false) : tab(el, node)), stop();
     if (node && e.key === "." && (e.ctrlKey || e.metaKey) && !e.altKey && openProblemAt(el, node, el.selectionStart)) return stop();
     if (menu && el === menu.el && !e.isComposing && menu.key(e.key, e.shiftKey)) stop();
 }, true);

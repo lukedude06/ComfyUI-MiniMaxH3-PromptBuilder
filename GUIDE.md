@@ -96,22 +96,19 @@ Running it again refreshes everything and keeps your own edits: markers, notes a
 
 ### Tab: the one key
 
-Nothing opens by itself while you type (only `@` opens the `@` menu). Press **Tab** when you want help at the
-caret. Tab does the first of these that fits:
+Nothing opens by itself while you type (only `@` opens the `@` menu). **Tab** opens the cue menu at the
+caret, **the same menu every time, anywhere**: it is the `@` menu, without typing the `@`.
 
-1. A gray text or a list is open: Tab takes it.
-2. A value is selected: Tab keeps it and goes to the next `…`.
-3. The caret is right after a place's words (the table below): its **list** opens under the caret, filtered by
-   what you typed since (`the camera pa` + Tab: Pan Left, Pan Right). ↑ ↓ move, Enter takes, → opens the
-   variants of a camera move, Esc closes.
-4. The next piece in the official order (see "+" below) shows **in gray**; **Tab** again writes it, any other key drops it.
-   A typed space before it is fine (`[Shot 2] ` + Tab).
-5. A `…` further on: Tab selects it.
-6. Anywhere else: the `@` menu opens.
+- On top: the cues that fit here. Right after a place's words (the table below) that is the place's list,
+  e.g. `the camera pa` + Tab gives Pan Left and Pan Right; elsewhere the next piece in the official order
+  (`Add [Shot 2] after this shot`), then every official cue in its category.
+- A word you were typing (`pa`, `<Sub`, `close`) searches the menu; keep typing to narrow it. A word that is no
+  cue (`Quiet`) just opens the whole menu.
+- ↑ ↓ move, Tab or Enter takes, → opens the variants of a camera move, Esc closes.
 
-**Shift+Tab** goes to the previous `…`. Nothing is written until you take a choice.
+**Shift+Tab** selects the next `…`. Nothing is written until you take a cue.
 
-| Tab right after | Offered |
+| Tab right after | On top of the menu |
 
 | --- | --- |
 | `[Shot 2] ` | `[Shot 2] At 00:03.000, the shot cuts to a close-up of …` (the time is selected) |
@@ -127,9 +124,8 @@ caret. Tab does the first of these that fits:
 | `in ` or `from ` in a shot or the summary | **One list for both words**, as in the definitions: `in` keeps it as it is there (`the dog in Shot 1 runs away`), `from` pulls it from there (`the captain from Shot 1`). The **earlier shots**, then the **subjects**; the shot or subject that has the word before `in`/`from` comes first, then the places (`eating a cookie in <Subject 1>`). Never a picture: it is stored in its subject's definition. Only `from` has its own official uses: after `begins from `, the pictures and `the source <Video N>`; after `referenced from `, and at the end of the list, the audio. Nothing when there is nothing to offer, so an ordinary `in` stays quiet. Without subjects (`integrated_multimodal_description`, base mode) the pictures (`shown in <Picture 1>`) |
 | `corresponds to ` / `ends on ` in a shot | the pictures, the official frame anchors (`the shot's keyframe corresponds to <Picture 2>`, `the shot ends on <Picture 3>`) |
 
-Other parts vary from example to example. When one of them is selected (after taking a suggestion, or when Tab goes to it),
-its official choices open right there, with no `@`. Typing replaces the value, Enter picks a choice, and Tab keeps
-the value and goes on to the next `…`:
+Other parts vary from example to example. When one of them is selected (after taking a cue, or when Shift+Tab goes to it),
+its official choices open right there, with no `@`. Typing replaces the value; Tab or Enter picks a choice:
 
 | Variable part | Choices (only the ones the official examples use) |
 | --- | --- |
@@ -172,8 +168,7 @@ Click on a cue in the text and its alternatives open right there:
 Where the next thing is predictable and tiresome to type, hovering the text shows a **+** after it.
 Hover the **+** and the next item appears in gray, right where it will go (like VS Code's inline
 suggestions); click it and it is written in full, with the part you will most likely change selected.
-**Tab** shows the same gray item at the caret; **Tab** again adds it,
-**Esc** or any other key drops it. **Ctrl+.** is for fixes only (VS Code's "Quick Fix"): it opens the fix of
+The same item is on top of the **Tab** menu. **Ctrl+.** is for fixes only (VS Code's "Quick Fix"): it opens the fix of
 the problem at the caret.
 
 Inside a shot, the gray item is the next piece in the order every official example follows:
@@ -189,7 +184,7 @@ Inside a shot, the gray item is the next piece in the order every official examp
 | the end of the last shot, FL2VA and L2VA | the landing on the last frame (see the table above) |
 | the end of a finished shot | `[Shot 2] At 00:01.500, the shot cuts to a close-up of <Subject 2> (S2), the barista, …`: the other speaker, time halfway to the next shot; later shots and every mention of them (`appears in`, storyboard, alignment line) move up by one |
 
-The same piece is the first suggestion when you type `@`, and what **Tab** shows at the caret.
+The same piece is the first suggestion when you type `@`, and on top of the **Tab** menu.
 
 | Hover over | Gray preview |
 | --- | --- |
@@ -250,7 +245,7 @@ The text box works like a code editor (VS Code Dark+ colors), so you can see eac
 | green | times (`00:03.500`) |
 | gray / gold / brown | `<d>` tags / `[Language]` / the spoken words |
 | yellow | camera moves, cuts, voiceover phrases |
-| boxed | `…` placeholders: **Tab** selects the next one, **Shift+Tab** the previous one |
+| boxed | `…` placeholders: **Shift+Tab** selects the next one |
 
 Spell check is off. Problems get a squiggle: red for errors, yellow for warnings, dotted blue for info.
 Click a squiggle to see the problem and its fix (Enter applies it). When there are problems, they are

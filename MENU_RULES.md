@@ -52,8 +52,8 @@ No "please", "you can", "simply", "just", "click here".
 ## Behavior
 
 **R11 — The same keys in every menu (VS Code Quick Pick).**
-↑ ↓ move · Enter or → open/insert · ← or Backspace back · Esc close. In the text box, Tab is the one key that asks
-for help at the caret (R21); Shift+Tab goes to the previous "…" placeholder. Ctrl+. opens the fix of the
+↑ ↓ move · Enter, Tab or → open/insert · ← or Backspace back · Esc close. In the text box, Tab always opens
+the cue menu at the caret (R21); Shift+Tab goes to the next "…" placeholder. Ctrl+. opens the fix of the
 problem at the caret ("Quick Fix"), nothing else.
 
 **R12 — Problem messages (STE 5.1, 5.2, 9.1).** One sentence, 20 words or fewer, active voice, no
@@ -64,8 +64,7 @@ click a cue, select "Sections auto", or click a "+". Nothing opens by itself whi
 
 **R14 — Predict, preview, accept (ghost text, as VS Code inline suggestions).** Where the next item is
 predictable and tiresome to type, hovering the text shows a "+" after it. Hovering the "+" shows that
-one item in gray, in place; a click adds it in full. Tab shows it at the caret; Tab again adds it, Esc or any
-other key drops it. Rules for this pattern:
+one item in gray, in place; a click adds it in full. The same item is on top of the Tab menu. Rules for this pattern:
 - One prediction, no menu. If the next item cannot be predicted, there is no "+".
 - Only for text that is tiresome to type (tags, times, renumbering, whole lines), never for a word or
   value you would just type.
@@ -91,13 +90,13 @@ result and the sound that carries on. A subject's look is written the first time
 shots use a short reminder ("the young man from Shot 1"). One table (NEXT, read by nextAt) gives the next piece of
 this order; the "+", Tab, the first @ suggestion, the Character items and Sections auto all use it,
 so they never disagree. Ghost text never holds cursor markers.
-**R16 — Strict parts are one gray piece, variable parts are choices.** A part that every official example
-writes the same way is one gray piece on Tab ("[Shot 2]" → "At 00:03.000, the shot cuts to a close-up of …";
+**R16 — Strict parts are one cue, variable parts are choices.** A part that every official example
+writes the same way is the first cue of the Tab menu ("[Shot 2]" → "At 00:03.000, the shot cuts to a close-up of …";
 "<d>" → "<d>[English] </d>"; "<Subject 2>" at the start of a retention or definition line → the rest of
-the line); Tab again writes it, and one Ctrl+Z takes it back. A part that varies
+the line); one Ctrl+Z takes it back. A part that varies
 between examples (time, shot size, subject, speech verb, cut, style) is a choice slot: when it is
 selected, its list opens in place, with only the values the official examples use. Typing replaces it,
-Tab keeps it and goes on. Where the two guides differ (the cut phrase, ":" or "," before <d>, where the
+Shift+Tab keeps it and goes on. Where the two guides differ (the cut phrase, ":" or "," before <d>, where the
 voice is described), the node follows the guide of the current mode.
 
 **R17 — Speaker IDs go where the speaking is.** As in the official example: in a shot, every mention of
@@ -147,11 +146,12 @@ of a tag name ("<Sub", "<Pic", "<Vid", "<Aud"), opens the tags that fit: subject
 videos and audio, `<d>`, `<scenetrans>`, `<cutoff>`. Inside `<d>` only the references and the control tags.
 A word that matches no tag ("Audience") closes the list.
 
-**R21 — Tab is the one key; nothing opens while typing.** Typing never opens a list or a gray text (only @
-opens the @ menu). Tab does the first that fits: takes an open gray text or list; with a value selected, goes to
-the next "…"; right after a place's words, opens its list filtered by what was typed since; else shows the next
-piece of the official order in gray (R15), and Tab again writes it; else selects the next "…"; else opens the @
-menu. Nothing is written until a choice is taken. Every menu (`@`, a click on a cue, a list) shows its highlighted choice in gray the same way.
+**R21 — Tab always opens the same cue menu; nothing opens while typing.** Typing never opens a list or a gray
+text (only @ opens the @ menu). Tab, anywhere, opens the cue menu at the caret: the @ menu without the @, so the
+key always does the same thing. Its first rows are the cues for here: right after a place's words, that place's
+list; else the next piece of the official order (R15); then every official cue. A word being typed searches
+it, and typing on keeps searching; a word that matches no cue opens the whole menu, never "No matches". In a
+menu, Tab takes the highlighted row. Nothing is written until a cue is taken. Every menu (`@`, a click on a cue, a list) shows its highlighted choice in gray the same way.
 The lists: definitions "in"/"from" (R18), "the camera" (R19), the words before a subject (R20), "<" and tag names,
 and in a shot or the summary "in " and "from ": one list for both words, as in the definitions (R18): "in" keeps it
 as it is there ("the dog in Shot 1 runs away"), "from" pulls it from there ("the captain from Shot 1"). The earlier

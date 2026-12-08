@@ -16,11 +16,11 @@ Add the nodes from the **MiniMax H3** category:
 
 ![The @ menu](docs/at-menu.png)
 
-**Press Tab** to get the next piece in gray. Press Tab again to write it.
+**Press Tab** anywhere: the same cue menu opens every time. What fits here is on top, like the next shot.
 
-![Tab shows the next shot](docs/tab-next.png)
+![Tab at the end of a shot](docs/tab-next.png)
 
-**Press Tab after a few letters** to see the choices that fit.
+**Type a few letters, then Tab** (or keep typing in the menu) to narrow it down.
 
 ![Tab after "the camera pa"](docs/tab-list.png)
 
@@ -33,8 +33,8 @@ Add the nodes from the **MiniMax H3** category:
 | Key | Does |
 |---|---|
 | `@` | opens the menu |
-| Tab | shows the next piece, opens choices, or goes to the next `…` |
-| Shift+Tab | goes back to the previous `…` |
+| Tab | opens the cue menu (in a menu: takes the highlighted cue) |
+| Shift+Tab | goes to the next `…` |
 | Ctrl+. | fixes the problem under the caret |
 | Esc | closes the menu |
 
