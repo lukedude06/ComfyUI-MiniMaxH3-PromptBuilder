@@ -1,0 +1,45 @@
+{
+ "note": "Complete prompts copied verbatim from the official MiniMax H3 repository and Hugging Face guides (MiniMax H3 Community License). Used only as test fixtures.",
+ "prompts": [
+  {
+   "file": "01_T2VA.txt",
+   "mode": "T2VA",
+   "source": "huggingface.co/MiniMaxAI/MiniMax-H3 docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md"
+  },
+  {
+   "file": "02_I2VA.txt",
+   "mode": "I2VA",
+   "source": "huggingface.co/MiniMaxAI/MiniMax-H3 docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md"
+  },
+  {
+   "file": "03_FL2VA.txt",
+   "mode": "FL2VA",
+   "source": "huggingface.co/MiniMaxAI/MiniMax-H3 docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md"
+  },
+  {
+   "file": "04_L2VA.txt",
+   "mode": "L2VA",
+   "source": "huggingface.co/MiniMaxAI/MiniMax-H3 docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md"
+  },
+  {
+   "file": "05_Ref2VA.txt",
+   "mode": "Ref2VA",
+   "source": "huggingface.co/MiniMaxAI/MiniMax-H3 docs/VIDEO_PROMPT_WRITING_GUIDE_ref_en.md"
+  },
+  {
+   "file": "06_I2VA.txt",
+   "mode": "I2VA",
+   "source": "github.com/MiniMax-AI/MiniMax-H3 scripts/readme/reproducible-768p-fl2va-request.sh"
+  },
+  {
+   "file": "07_Ref2VA.txt",
+   "mode": "Ref2VA",
+   "source": "github.com/MiniMax-AI/MiniMax-H3 scripts/readme/reproducible-768p-ref2va-request.sh"
+  },
+  {
+   "file": "08_T2VA.txt",
+   "mode": "T2VA",
+   "source": "github.com/MiniMax-AI/MiniMax-H3 scripts/readme/reproducible-768p-t2va-request.sh"
+  }
+ ]
+}
